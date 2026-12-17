@@ -38,8 +38,9 @@
   </div>
 
   <script type="module">
-    import * as THREE from 'https://jsdelivr.net';
-    import { OrbitControls } from 'https://jsdelivr.net';
+    const cdnBase = 'https://jsdelivr.net' + '/npm/three@0.160.0';
+    const THREE = await import(cdnBase + '/build/three.module.js');
+    const { OrbitControls } = await import(cdnBase + '/examples/jsm/controls/OrbitControls.js');
 
     const scene = new THREE.Scene();
     scene.background = new THREE.Color(0x000000);
