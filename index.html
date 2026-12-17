@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>3D Multilingual Tulip Bouquet</title>
+  <title>3D Multilingual Tulip Bouquet - Love You Jesty</title>
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
     body {
@@ -49,12 +49,11 @@
     import * as THREE from 'three';
     import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
-    // 1. Scene, Camera & Renderer
     const scene = new THREE.Scene();
     scene.background = new THREE.Color(0x000000);
 
     const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 100);
-    camera.position.set(0, 2.5, 9.5);
+    camera.position.set(0, 2.2, 9.2);
 
     const renderer = new THREE.WebGLRenderer({ antialias: true });
     renderer.setSize(window.innerWidth, window.innerHeight);
@@ -63,9 +62,8 @@
 
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.enableDamping = true;
-    controls.target.set(0, 1.2, 0);
+    controls.target.set(0, 1.0, 0);
 
-    // 2. Multilingual Phrases
     const phrases = [
       "I love you", "हाव तुजो मोग करता", "हम अहाँ सँ प्रेम करैत छी",
       "हम तोहरा से प्यार करेनी", "Te amo", "Je t'aime",
@@ -75,7 +73,6 @@
       "ನಾನು ನಿನ್ನನ್ನು ಪ್ರೀತಿಸುತ್ತೇನೆ", "நான் உன்னை காதலிக்கிறேன்", "నేను నిన్ను ప్రేమిస్తున్నాను"
     ];
 
-    // 3. Create Procedural Canvas Texture from Text
     function createTextTexture(bgHex, textHex) {
       const canvas = document.createElement('canvas');
       canvas.width = 1024;
@@ -109,7 +106,43 @@
       return texture;
     }
 
-    // Textures for petals, stems, and ribbon
+    function createTagCardTexture() {
+      const canvas = document.createElement('canvas');
+      canvas.width = 512;
+      canvas.height = 300;
+      const ctx = canvas.getContext('2d');
+
+      ctx.fillStyle = '#fff5f7';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      ctx.strokeStyle = '#9e1946';
+      ctx.lineWidth = 8;
+      ctx.strokeRect(16, 16, canvas.width - 32, canvas.height - 32);
+
+      ctx.strokeStyle = '#e07a9f';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(26, 26, canvas.width - 52, canvas.height - 52);
+
+      ctx.beginPath();
+      ctx.arc(54, canvas.height / 2, 12, 0, Math.PI * 2);
+      ctx.fillStyle = '#3b0a24';
+      ctx.fill();
+
+      ctx.fillStyle = '#520d30';
+      ctx.font = 'italic bold 48px Georgia, serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('love you jesty', canvas.width / 2 + 16, canvas.height / 2 - 8);
+
+      ctx.fillStyle = '#c9184a';
+      ctx.font = '24px sans-serif';
+      ctx.fillText('♥', canvas.width / 2 + 16, canvas.height / 2 + 44);
+
+      const texture = new THREE.CanvasTexture(canvas);
+      texture.anisotropy = 8;
+      return texture;
+    }
+
     const petalMaterials = [
       new THREE.MeshStandardMaterial({ map: createTextTexture('#3b0a24', '#e07a9f'), side: THREE.DoubleSide, roughness: 0.7 }),
       new THREE.MeshStandardMaterial({ map: createTextTexture('#520d30', '#f49ac1'), side: THREE.DoubleSide, roughness: 0.7 }),
@@ -127,8 +160,6 @@
       map: createTextTexture('#4a081d', '#ffccd5'),
       roughness: 0.6
     });
-
-    // 4. Geometry Builders
     function createPetalGeometry() {
       const geom = new THREE.SphereGeometry(0.65, 24, 24, 0, Math.PI * 0.78, 0.15, Math.PI * 0.78);
       geom.scale(0.85, 1.65, 0.75);
@@ -189,7 +220,6 @@
       return tulip;
     }
 
-    // 5. Assemble the Bouquet
     const bouquet = new THREE.Group();
     const tulipConfigs = [
       { x: 0,    z: 0,    rx: 0.02,  rz: -0.02, h: 3.9, mat: 0 },
@@ -215,10 +245,40 @@
     ribbon.position.y = -0.35;
     bouquet.add(ribbon);
 
+    const tagPivot = new THREE.Group();
+    tagPivot.position.set(0.05, -0.35, 0.28);
+
+    const stringGeom = new THREE.CylinderGeometry(0.008, 0.008, 0.32, 8);
+    const stringMat = new THREE.MeshStandardMaterial({ color: 0xffccd5, roughness: 0.5 });
+    const stringMesh = new THREE.Mesh(stringGeom, stringMat);
+    stringMesh.position.set(0.08, -0.14, 0.04);
+    stringMesh.rotation.set(0.25, 0, -0.45);
+    tagPivot.add(stringMesh);
+
+    const cardTexture = createTagCardTexture();
+    const cardFrontMat = new THREE.MeshStandardMaterial({ map: cardTexture, roughness: 0.45 });
+    const cardBackMat = new THREE.MeshStandardMaterial({ color: 0xfff5f7, roughness: 0.5 });
+    const cardEdgeMat = new THREE.MeshStandardMaterial({ color: 0xe07a9f, roughness: 0.6 });
+
+    const cardGeom = new THREE.BoxGeometry(0.85, 0.5, 0.02);
+    const cardMaterials = [
+      cardEdgeMat,
+      cardEdgeMat,
+      cardEdgeMat,
+      cardEdgeMat,
+      cardFrontMat,
+      cardBackMat
+    ];
+
+    const tagCard = new THREE.Mesh(cardGeom, cardMaterials);
+    tagCard.position.set(0.46, -0.32, 0.08);
+    tagCard.rotation.set(-0.08, 0.15, -0.28);
+    tagPivot.add(tagCard);
+
+    bouquet.add(tagPivot);
     scene.add(bouquet);
 
-    // 6. Lighting
-    const ambientLight = new THREE.AmbientLight(0xffffff, 1.3);
+    const ambientLight = new THREE.AmbientLight(0xffffff, 1.4);
     scene.add(ambientLight);
 
     const keyLight = new THREE.DirectionalLight(0xffd6e7, 2.2);
@@ -229,16 +289,20 @@
     rimLight.position.set(-5, 3, -5);
     scene.add(rimLight);
 
-    // 7. Resize & Animation Loop
     window.addEventListener('resize', () => {
       camera.aspect = window.innerWidth / window.innerHeight;
       camera.updateProjectionMatrix();
       renderer.setSize(window.innerWidth, window.innerHeight);
     });
 
+    const clock = new THREE.Clock();
     function animate() {
       requestAnimationFrame(animate);
-      bouquet.rotation.y += 0.003;
+      const elapsed = clock.getElapsedTime();
+
+      bouquet.rotation.y = Math.sin(elapsed * 0.4) * 0.35;
+      tagPivot.rotation.z = Math.sin(elapsed * 1.8) * 0.06;
+
       controls.update();
       renderer.render(scene, camera);
     }
