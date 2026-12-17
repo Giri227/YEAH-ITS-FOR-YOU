@@ -37,8 +37,7 @@
       "three/addons/": "https://esm.sh"
     }
   }
-</script>
-
+  </style>
 </head>
 <body>
   <div id="hud">
@@ -47,10 +46,11 @@
   </div>
 
   <script type="module">
-    import * as THREE from 'three';
-    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    import * as THREE from 'https://esm.sh';
+    import { OrbitControls } from 'https://esm.sh';
 
     const scene = new THREE.Scene();
+
     scene.background = new THREE.Color(0x000000);
 
     const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 100);
