@@ -147,7 +147,6 @@
       for (let i = 0; i < pos.count; i++) {
         const x = pos.getX(i);
         const y = pos.getY(i);
-        // Curve leaf outward and cup inward
         const z = Math.sin((y / 2.4) * Math.PI) * 0.25 - Math.abs(x) * 0.4;
         pos.setZ(i, z);
       }
@@ -161,19 +160,16 @@
     function buildTulip(petalMat, stemHeight = 3.5) {
       const tulip = new THREE.Group();
 
-      // Stem
       const stemGeom = new THREE.CylinderGeometry(0.055, 0.065, stemHeight, 12);
       const stem = new THREE.Mesh(stemGeom, greenMaterial);
       stem.position.y = stemHeight / 2;
       tulip.add(stem);
 
-      // Leaf
       const leaf = new THREE.Mesh(leafGeom, greenMaterial);
       leaf.position.set(0, stemHeight * 0.28, 0.04);
       leaf.rotation.set(0.35, 0.2, -0.15);
       tulip.add(leaf);
 
-      // Flower Head (6 overlapping petals)
       const head = new THREE.Group();
       head.position.y = stemHeight + 0.65;
 
@@ -209,13 +205,11 @@
 
     tulipConfigs.forEach((cfg, idx) => {
       const t = buildTulip(petalMaterials[cfg.mat], cfg.h);
-      // Pivot from the tie-point near the bottom of the stems
       t.position.set(cfg.x * 0.25, -1.2, cfg.z * 0.25);
       t.rotation.set(cfg.rx, idx * 0.7, cfg.rz);
       bouquet.add(t);
     });
 
-    // Ribbon wrap tying the stems together
     const ribbonGeom = new THREE.CylinderGeometry(0.26, 0.28, 0.45, 24, 1, true);
     const ribbon = new THREE.Mesh(ribbonGeom, ribbonMaterial);
     ribbon.position.y = -0.35;
@@ -244,7 +238,7 @@
 
     function animate() {
       requestAnimationFrame(animate);
-      bouquet.rotation.y += 0.003; // Gentle auto-rotation
+      bouquet.rotation.y += 0.003;
       controls.update();
       renderer.render(scene, camera);
     }
