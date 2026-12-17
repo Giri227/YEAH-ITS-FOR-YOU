@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>3D Multilingual Tulip Bouquet</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      background: #000;
+      overflow: hidden;
+      font-family: 'Courier New', monospace;
+      color: #fff;
+    }
+    #hud {
+      position: absolute;
+      top: 20px;
+      left: 20px;
+      z-index: 10;
+      pointer-events: none;
+    }
+    #hud h1 {
+      font-size: 1.8rem;
+      font-weight: bold;
+      letter-spacing: 1px;
+    }
+    #hud p {
+      font-size: 0.85rem;
+      color: #aaa;
+      margin-top: 4px;
+    }
+  </style>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com",
+        "three/addons/": "https://unpkg.com"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="hud">
+    <h1>22,000</h1>
+    <p>times "I love you"<br />multilingual 3D bouquet</p>
+  </div>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+    // 1. Scene, Camera & Renderer
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x000000);
+
+    const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 100);
+    camera.position.set(0, 2.5, 9.5);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    document.body.appendChild(renderer.domElement);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.target.set(0, 1.2, 0);
+
+    // 2. Multilingual Phrases
+    const phrases = [
+      "I love you", "हाव तुजो मोग करता", "हम अहाँ सँ प्रेम करैत छी",
+      "हम तोहरा से प्यार करेनी", "Te amo", "Je t'aime",
+      "Ich liebe dich", "Ti amo", "मैं तुमसे प्यार करता हूँ",
+      "愛してる", "사랑해", "أحبك", "Eu te amo", "Я тебя люблю",
+      "Ik hou van jou", "Jag älskar dig", "Seni seviyorum", "നീ എന്റെ പ്രാണനാണ്",
+      "ನಾನು ನಿನ್ನನ್ನು ಪ್ರೀತಿಸುತ್ತೇನೆ", "நான் உன்னை காதலிக்கிறேன்", "నేను నిన్ను ప్రేమిస్తున్నాను"
+    ];
+
+    // 3. Create Procedural Canvas Texture from Text
+    function createTextTexture(bgHex, textHex) {
+      const canvas = document.createElement('canvas');
+      canvas.width = 1024;
+      canvas.height = 1024;
+      const ctx = canvas.getContext('2d');
+
+      ctx.fillStyle = bgHex;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      ctx.fillStyle = textHex;
+      ctx.font = 'bold 16px sans-serif';
+      ctx.textBaseline = 'top';
+
+      let y = 0;
+      let idx = 0;
+      while (y < canvas.height) {
+        let x = -40;
+        while (x < canvas.width) {
+          const phrase = phrases[idx % phrases.length] + " • ";
+          ctx.fillText(phrase, x, y);
+          x += ctx.measureText(phrase).width;
+          idx++;
+        }
+        y += 18;
+      }
+
+      const texture = new THREE.CanvasTexture(canvas);
+      texture.wrapS = THREE.RepeatWrapping;
+      texture.wrapT = THREE.RepeatWrapping;
+      texture.anisotropy = 8;
+      return texture;
+    }
+
+    // Textures for petals, stems, and ribbon
+    const petalMaterials = [
+      new THREE.MeshStandardMaterial({ map: createTextTexture('#3b0a24', '#e07a9f'), side: THREE.DoubleSide, roughness: 0.7 }),
+      new THREE.MeshStandardMaterial({ map: createTextTexture('#520d30', '#f49ac1'), side: THREE.DoubleSide, roughness: 0.7 }),
+      new THREE.MeshStandardMaterial({ map: createTextTexture('#2b071a', '#c95b84'), side: THREE.DoubleSide, roughness: 0.7 }),
+      new THREE.MeshStandardMaterial({ map: createTextTexture('#631138', '#ffb3d1'), side: THREE.DoubleSide, roughness: 0.7 })
+    ];
+
+    const greenMaterial = new THREE.MeshStandardMaterial({
+      map: createTextTexture('#0d2614', '#4fa866'),
+      side: THREE.DoubleSide,
+      roughness: 0.8
+    });
+
+    const ribbonMaterial = new THREE.MeshStandardMaterial({
+      map: createTextTexture('#4a081d', '#ffccd5'),
+      roughness: 0.6
+    });
+
+    // 4. Geometry Builders
+    function createPetalGeometry() {
+      const geom = new THREE.SphereGeometry(0.65, 24, 24, 0, Math.PI * 0.78, 0.15, Math.PI * 0.78);
+      geom.scale(0.85, 1.65, 0.75);
+      return geom;
+    }
+
+    function createLeafGeometry() {
+      const shape = new THREE.Shape();
+      shape.moveTo(0, 0);
+      shape.quadraticCurveTo(0.35, 0.9, 0.12, 2.2);
+      shape.quadraticCurveTo(0, 2.4, -0.12, 2.2);
+      shape.quadraticCurveTo(-0.35, 0.9, 0, 0);
+
+      const geom = new THREE.ShapeGeometry(shape, 16);
+      const pos = geom.attributes.position;
+      for (let i = 0; i < pos.count; i++) {
+        const x = pos.getX(i);
+        const y = pos.getY(i);
+        // Curve leaf outward and cup inward
+        const z = Math.sin((y / 2.4) * Math.PI) * 0.25 - Math.abs(x) * 0.4;
+        pos.setZ(i, z);
+      }
+      geom.computeVertexNormals();
+      return geom;
+    }
+
+    const petalGeom = createPetalGeometry();
+    const leafGeom = createLeafGeometry();
+
+    function buildTulip(petalMat, stemHeight = 3.5) {
+      const tulip = new THREE.Group();
+
+      // Stem
+      const stemGeom = new THREE.CylinderGeometry(0.055, 0.065, stemHeight, 12);
+      const stem = new THREE.Mesh(stemGeom, greenMaterial);
+      stem.position.y = stemHeight / 2;
+      tulip.add(stem);
+
+      // Leaf
+      const leaf = new THREE.Mesh(leafGeom, greenMaterial);
+      leaf.position.set(0, stemHeight * 0.28, 0.04);
+      leaf.rotation.set(0.35, 0.2, -0.15);
+      tulip.add(leaf);
+
+      // Flower Head (6 overlapping petals)
+      const head = new THREE.Group();
+      head.position.y = stemHeight + 0.65;
+
+      for (let i = 0; i < 6; i++) {
+        const petal = new THREE.Mesh(petalGeom, petalMat);
+        const angle = (i / 6) * Math.PI * 2;
+        const isOuter = i % 2 === 0;
+        const radius = isOuter ? 0.14 : 0.08;
+
+        petal.position.set(Math.sin(angle) * radius, isOuter ? 0 : 0.05, Math.cos(angle) * radius);
+        petal.rotation.y = angle;
+        petal.rotation.x = isOuter ? 0.12 : 0.05;
+        head.add(petal);
+      }
+
+      tulip.add(head);
+      return tulip;
+    }
+
+    // 5. Assemble the Bouquet
+    const bouquet = new THREE.Group();
+    const tulipConfigs = [
+      { x: 0,    z: 0,    rx: 0.02,  rz: -0.02, h: 3.9, mat: 0 },
+      { x: -0.5, z: 0.35, rx: 0.22,  rz: 0.25,  h: 3.6, mat: 1 },
+      { x: 0.5,  z: 0.35, rx: 0.20,  rz: -0.25, h: 3.6, mat: 2 },
+      { x: -0.45,z: -0.4, rx: -0.22, rz: 0.22,  h: 3.7, mat: 3 },
+      { x: 0.45, z: -0.4, rx: -0.20, rz: -0.22, h: 3.5, mat: 0 },
+      { x: 0,    z: 0.65, rx: 0.32,  rz: 0.0,   h: 3.3, mat: 3 },
+      { x: 0,    z: -0.65,rx: -0.32, rz: 0.0,   h: 3.4, mat: 1 },
+      { x: -0.75,z: 0,    rx: 0.0,   rz: 0.34,  h: 3.3, mat: 2 },
+      { x: 0.75, z: 0,    rx: 0.0,   rz: -0.34, h: 3.3, mat: 1 }
+    ];
+
+    tulipConfigs.forEach((cfg, idx) => {
+      const t = buildTulip(petalMaterials[cfg.mat], cfg.h);
+      // Pivot from the tie-point near the bottom of the stems
+      t.position.set(cfg.x * 0.25, -1.2, cfg.z * 0.25);
+      t.rotation.set(cfg.rx, idx * 0.7, cfg.rz);
+      bouquet.add(t);
+    });
+
+    // Ribbon wrap tying the stems together
+    const ribbonGeom = new THREE.CylinderGeometry(0.26, 0.28, 0.45, 24, 1, true);
+    const ribbon = new THREE.Mesh(ribbonGeom, ribbonMaterial);
+    ribbon.position.y = -0.35;
+    bouquet.add(ribbon);
+
+    scene.add(bouquet);
+
+    // 6. Lighting
+    const ambientLight = new THREE.AmbientLight(0xffffff, 1.3);
+    scene.add(ambientLight);
+
+    const keyLight = new THREE.DirectionalLight(0xffd6e7, 2.2);
+    keyLight.position.set(4, 8, 6);
+    scene.add(keyLight);
+
+    const rimLight = new THREE.DirectionalLight(0x9d4edd, 1.4);
+    rimLight.position.set(-5, 3, -5);
+    scene.add(rimLight);
+
+    // 7. Resize & Animation Loop
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    function animate() {
+      requestAnimationFrame(animate);
+      bouquet.rotation.y += 0.003; // Gentle auto-rotation
+      controls.update();
+      renderer.render(scene, camera);
+    }
+
+    animate();
+  </script>
+</body>
+</html>
