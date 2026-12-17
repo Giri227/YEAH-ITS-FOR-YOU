@@ -33,8 +33,8 @@
   <script type="importmap">
     {
       "imports": {
-        "three": "https://unpkg.com",
-        "three/addons/": "https://unpkg.com"
+        "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
       }
     }
   </script>
@@ -160,6 +160,7 @@
       map: createTextTexture('#4a081d', '#ffccd5'),
       roughness: 0.6
     });
+
     function createPetalGeometry() {
       const geom = new THREE.SphereGeometry(0.65, 24, 24, 0, Math.PI * 0.78, 0.15, Math.PI * 0.78);
       geom.scale(0.85, 1.65, 0.75);
